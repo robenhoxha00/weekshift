@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { SlidersHorizontal, CalendarDays, Plus } from "lucide-react";
-import { Calendar } from "./ui/calendar";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import {
@@ -13,6 +12,9 @@ import {
   DialogFooter,
 } from "./ui/dialog";
 import type { Plan, Person } from "./sample";
+const Calendar = lazy(async () => ({
+  default: (await import("./ui/calendar")).Calendar,
+}));
 const zones = Array.from(
   new Set(["UTC", "Asia/Kathmandu", ...Intl.supportedValuesOf("timeZone")]),
 ).sort();
@@ -56,27 +58,31 @@ export function Editor({
           {calendar ? "Hide calendar" : "Pick from calendar"}
         </Button>
         {calendar && (
-          <Calendar
-            className="mx-auto"
-            mode="single"
-            weekStartsOn={1}
-            selected={plan.date ? new Date(plan.date + "T12:00:00") : undefined}
-            defaultMonth={
-              plan.date ? new Date(plan.date + "T12:00:00") : undefined
-            }
-            onSelect={(date) => {
-              if (date) {
-                patch({
-                  date: [
-                    String(date.getFullYear()).padStart(4, "0"),
-                    String(date.getMonth() + 1).padStart(2, "0"),
-                    String(date.getDate()).padStart(2, "0"),
-                  ].join("-"),
-                });
-                setCalendar(false);
+          <Suspense fallback={<p role="status">Loading calendar…</p>}>
+            <Calendar
+              className="mx-auto"
+              mode="single"
+              weekStartsOn={1}
+              selected={
+                plan.date ? new Date(plan.date + "T12:00:00") : undefined
               }
-            }}
-          />
+              defaultMonth={
+                plan.date ? new Date(plan.date + "T12:00:00") : undefined
+              }
+              onSelect={(date) => {
+                if (date) {
+                  patch({
+                    date: [
+                      String(date.getFullYear()).padStart(4, "0"),
+                      String(date.getMonth() + 1).padStart(2, "0"),
+                      String(date.getDate()).padStart(2, "0"),
+                    ].join("-"),
+                  });
+                  setCalendar(false);
+                }
+              }}
+            />
+          </Suspense>
         )}
         <div className="fields">
           <label>

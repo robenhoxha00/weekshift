@@ -159,7 +159,7 @@ function LocalTime({ local }: { local: Local }) {
         </span>
       )}
       <strong>
-        {local.start} to {local.end}
+        {local.start} – {local.end}
       </strong>
       <small>
         UTC{local.offset}
@@ -236,7 +236,7 @@ export function Timeline({ series, plan }: { series: Series; plan: Plan }) {
                     <span>{p.name.trim()[0]}</span>
                     <div>
                       <b>{p.name}</b>
-                      <small>{p.zone}</small>
+                      <small>{p.zone.replaceAll("_", " ")}</small>
                       <small>
                         {p.open} to {p.close}
                       </small>

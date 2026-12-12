@@ -7,7 +7,7 @@ import {
   Check,
   Undo2,
   ChevronDown,
-  Globe2,
+  Sunset,
   UserRound,
 } from "lucide-react";
 import { Button } from "./ui/button";
@@ -79,16 +79,21 @@ function App() {
       <header>
         <nav>
           <div className="brand">
-            <Globe2 size={26} /> Weekshift
+            <Sunset size={26} /> Weekshift
           </div>
           {synthetic && (
             <Badge className="sample" variant="outline">
               Synthetic example
             </Badge>
           )}
-          <Button variant="ghost" onClick={reset}>
+          <Button
+            variant="ghost"
+            onClick={reset}
+            aria-label="Reset sample"
+            title="Reset sample"
+          >
             <RotateCcw />
-            Reset sample
+            <span>Reset sample</span>
           </Button>
           {shown && <Summary series={shown} key={shown.time} />}
         </nav>
@@ -109,7 +114,12 @@ function App() {
         <div className="metadata">
           <span>
             <CalendarDays />
-            {plan.date}
+            {new Date(plan.date + "T12:00Z").toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              timeZone: "UTC",
+            })}
           </span>
           <span>
             <Clock />
@@ -142,7 +152,29 @@ function App() {
         )}
         {shown && original && solution && (
           <>
-            <section className="hero" aria-label="Meeting summary">
+            <section
+              className="hero"
+              data-clear={!shown.affected}
+              aria-label="Meeting summary"
+            >
+              <div className="week-strip" aria-label="Weekly availability">
+                {shown.meetings.map((meeting, index) => (
+                  <span
+                    key={meeting.date}
+                    data-conflict={meeting.affected}
+                    aria-label={
+                      "Week " +
+                      (index + 1) +
+                      (meeting.affected ? " outside hours" : " fits")
+                    }
+                    role="img"
+                    title={
+                      meeting.date +
+                      (meeting.affected ? " · Outside hours" : " · Fits")
+                    }
+                  />
+                ))}
+              </div>
               {preview && (
                 <b>
                   Preview · {preview.time} {zone}
@@ -183,10 +215,19 @@ function App() {
                     </Button>
                   </>
                 ) : next ? (
-                  <Button onClick={() => setPreview(next)}>
-                    Preview {next.time}
-                    <ArrowRight />
-                  </Button>
+                  <>
+                    <Button onClick={() => setPreview(next)}>
+                      Preview {next.time}
+                      <ArrowRight />
+                    </Button>
+                    <span>
+                      {next.total === 0
+                        ? "Fits everyone"
+                        : next.total +
+                          " remaining " +
+                          (next.total === 1 ? "conflict" : "conflicts")}
+                    </span>
+                  </>
                 ) : shown.total > 0 ? (
                   <b>
                     {solution.evaluated
