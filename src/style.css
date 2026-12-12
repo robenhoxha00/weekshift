@@ -1,10 +1,20 @@
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
+}
 * {
   box-sizing: border-box;
   min-width: 0;
 }
 body {
   margin: 0;
-  font: 15px/1.5 system-ui;
+  font:
+    1rem/1.45 "Inter",
+    system-ui,
+    sans-serif;
   color: #14264a;
   background: #f6f6f3;
   overflow-wrap: anywhere;
@@ -17,6 +27,19 @@ header,
 .hero {
   background: #11294d;
   color: white;
+}
+.line,
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero {
+  padding: 22px 24px;
+  border-radius: 10px;
+  margin: 5px 0 21px;
 }
 header {
   padding: 13px 0;
@@ -39,14 +62,6 @@ h2 {
   font-size: 21px;
   letter-spacing: -0.55px;
 }
-.line,
-.hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
 button,
 input,
 select,
@@ -54,15 +69,22 @@ textarea {
   font: inherit;
   color: inherit;
   padding: 8px 12px;
-  border: 1px solid #8995a7;
+  border: 1px solid #647489;
   border-radius: 6px;
   background: white;
   max-width: 100%;
+}
+textarea {
+  height: 180px;
 }
 button,
 summary {
   cursor: pointer;
   font-weight: 650;
+}
+summary {
+  padding: 13px 0;
+  color: #204e91;
 }
 button {
   color: #152d52;
@@ -71,8 +93,9 @@ button:hover {
   background: #ffe2aa;
 }
 :focus-visible {
-  outline: 3px solid #0973db;
+  outline: 3px solid #165ed6;
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
 }
 header button {
   background: transparent;
@@ -82,17 +105,9 @@ header button {
 header button:hover {
   color: #14264a;
 }
-summary {
-  padding: 13px 0;
-  color: #204e91;
-}
-.hero {
-  padding: 22px 24px;
-  border-radius: 12px;
-  margin: 5px 0 21px;
-}
 .hero h2 {
   font-size: clamp(22px, 3vw, 29px);
+  line-height: 1.2;
 }
 .hero button {
   background: #ffc46f;
@@ -114,6 +129,9 @@ summary {
   border-radius: 9px;
   border: 1px solid #d4dbe4;
   border-top: 5px solid #36746c;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 .timeline .issue {
   border-color: #e5bd80;
@@ -132,7 +150,7 @@ summary {
   font-variant-numeric: tabular-nums;
 }
 .timeline small {
-  font-size: 13px;
+  font-size: 0.875rem;
   color: #43516a;
 }
 .timeline article b:last-child {
@@ -151,16 +169,18 @@ summary {
   gap: 12px;
   margin: 12px 0;
 }
+.pair {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+  border-top: 1px solid #ced6df;
+  padding: 14px 0;
+}
 .fields input,
 .fields select,
 textarea {
   display: block;
   width: 100%;
-}
-.pair {
-  grid-template-columns: 1fr 1fr;
-  border-top: 1px solid #ced6df;
-  padding: 14px 0;
 }
 .pair p {
   margin: 6px 0;
@@ -183,12 +203,13 @@ fieldset .line {
 fieldset label {
   padding: 4px;
 }
-textarea {
-  height: 180px;
-}
 footer {
   margin: 22px 0;
   color: #43516a;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  padding: 16px 0 24px;
+  border-top: 1px solid #cbd5d8;
 }
 @media (max-width: 870px) {
   .timeline {
@@ -222,4 +243,44 @@ footer {
   padding: 0 0 14px;
   margin-bottom: 14px;
   border-bottom: 1px solid #ced6df;
+}
+footer a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.timeline article > b:first-child {
+  font-size: 1.1rem;
+  letter-spacing: -0.03em;
+}
+.timeline article div strong {
+  letter-spacing: -0.035em;
+}
+.timeline article div small:first-child {
+  font-weight: 650;
+}
+.timeline article .shift {
+  font-weight: 600;
+  color: #1f5089;
+}
+.hero p {
+  margin-top: 5px;
+  color: #e2eafa;
+}
+.editor summary,
+.options summary {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.options {
+  border-top: 1px solid #cbd5e1;
+  margin: 14px 0;
+}
+@media (max-width: 580px) {
+  .timeline article div {
+    align-items: center;
+    gap: 4px;
+  }
+  .timeline article div strong {
+    text-align: right;
+  }
 }

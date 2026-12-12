@@ -1,6 +1,9 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal as polyfill } from "@js-temporal/polyfill";
 import type { Plan, Person } from "./sample";
 
+// Keep the same scheduling rules in browsers that still need the polyfill.
+const Temporal =
+  (globalThis as { Temporal?: typeof polyfill }).Temporal ?? polyfill;
 export const clock = (minute: number) =>
   String(Math.floor(minute / 60)).padStart(2, "0") +
   ":" +
@@ -24,11 +27,16 @@ function validate(plan: Plan) {
     throw Error("Enter 2 to 26 weeks.");
   if (plan.people.length < 2 || plan.people.length > 8)
     throw Error("Include 2 to 8 people.");
+  if (
+    new Set(plan.people.map((person) => person.id)).size !== plan.people.length
+  )
+    throw Error("Each participant needs a unique ID.");
   for (const [i, p] of plan.people.entries()) {
     const who = "Participant " + (i + 1);
     if (!p.name.trim()) throw Error(who + " needs a name.");
     if (
       !p.days.length ||
+      p.days.some((day) => !Number.isInteger(day) || day < 1 || day > 7) ||
       !valid(p.open) ||
       !valid(p.close) ||
       p.open >= p.close
@@ -44,7 +52,7 @@ function validate(plan: Plan) {
     }
   }
 }
-function resolve(date: Temporal.PlainDate, time: string, zone: string) {
+function resolve(date: polyfill.PlainDate, time: string, zone: string) {
   return date
     .toPlainDateTime(time)
     .toZonedDateTime(zone, { disambiguation: "reject" });
@@ -52,8 +60,8 @@ function resolve(date: Temporal.PlainDate, time: string, zone: string) {
 type Window = { open: number; close: number } | null;
 function availability(
   p: Person,
-  start: Temporal.ZonedDateTime,
-  end: Temporal.ZonedDateTime,
+  start: polyfill.ZonedDateTime,
+  end: polyfill.ZonedDateTime,
   cache: Map<string, Window>,
 ) {
   const date = start.toPlainDate();
@@ -80,16 +88,30 @@ function availability(
   return "";
 }
 class InvalidStart extends Error {}
-export function series(plan: Plan, cache = new Map<string, Window>()) {
+function prepare(plan: Plan) {
   validate(plan);
   const first = Temporal.PlainDate.from(plan.date);
+  return {
+    dates: Array.from({ length: plan.weeks }, (_, week) =>
+      first.add({ weeks: week }),
+    ),
+    cache: new Map<string, Window>(),
+  };
+}
+export function series(plan: Plan) {
+  return evaluate(plan, prepare(plan), true);
+}
+function evaluate(
+  plan: Plan,
+  { dates, cache }: ReturnType<typeof prepare>,
+  details: boolean,
+) {
   const counts = plan.people.map(() => 0);
   const previous: string[] = [];
   let uncertain = false;
-  const meetings = Array.from({ length: plan.weeks }, (_, week) => {
+  const meetings = dates.map((date, week) => {
     // Keep the organizer's wall clock fixed across changes in UTC offset.
-    const date = first.add({ weeks: week });
-    let instant: Temporal.Instant;
+    let instant: polyfill.Instant;
     try {
       instant = resolve(date, plan.time, plan.people[0].zone).toInstant();
     } catch {
@@ -98,12 +120,17 @@ export function series(plan: Plan, cache = new Map<string, Window>()) {
       );
     }
     const finish = instant.add({ minutes: plan.duration });
-    const locals = plan.people.map((p, i) => {
+    let affected = false;
+    const locals = plan.people.flatMap((p, i) => {
       const start = instant.toZonedDateTimeISO(p.zone);
       const end = finish.toZonedDateTimeISO(p.zone);
       const reason = availability(p, start, end, cache);
-      if (reason) counts[i]++;
+      if (reason) {
+        counts[i]++;
+        affected = true;
+      }
       if (reason === "Review work boundary") uncertain = true;
+      if (!details) return [];
       const time = clock(start.hour * 60 + start.minute);
       const changed = week > 0 && previous[i] !== time;
       previous[i] = time;
@@ -124,11 +151,12 @@ export function series(plan: Plan, cache = new Map<string, Window>()) {
     return {
       date: date.toString(),
       locals,
-      affected: locals.some((l) => l.reason),
+      affected,
     };
   });
   return {
     meetings,
+    counts,
     uncertain,
     time: plan.time,
     minute: minutes(plan.time),
@@ -148,28 +176,37 @@ export function rank(a: Score, b: Score, target: number) {
 }
 export type Series = ReturnType<typeof series>;
 export function solve(plan: Plan) {
-  const cache = new Map<string, Window>();
-  const original = series(plan, cache);
-  const options: Series[] = [];
+  const context = prepare(plan);
+  const original = evaluate(plan, context, true);
+  const candidates: Score[] = [];
   let evaluated = 0;
   for (let minute = 0; minute < 1440; minute += 15) {
     try {
       const candidate =
         minute === original.minute
           ? original
-          : series({ ...plan, time: clock(minute) }, cache);
+          : evaluate({ ...plan, time: clock(minute) }, context, false);
       if (candidate.uncertain) continue;
       evaluated++;
       if (
         candidate.total < original.total ||
         (candidate.total === original.total && candidate.worst < original.worst)
       )
-        options.push(candidate);
+        candidates.push({
+          minute,
+          total: candidate.total,
+          worst: candidate.worst,
+        });
     } catch (error) {
       if (!(error instanceof InvalidStart)) throw error;
     }
   }
-  options.sort((a, b) => rank(a, b, original.minute));
-  return { original, options: options.slice(0, 3), evaluated };
+  candidates.sort((a, b) => rank(a, b, original.minute));
+  const options = candidates
+    .slice(0, 3)
+    .map(({ minute }) =>
+      evaluate({ ...plan, time: clock(minute) }, context, true),
+    );
+  return { original, options, evaluated };
 }
 export type Solution = ReturnType<typeof solve>;

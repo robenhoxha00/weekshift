@@ -1,5 +1,6 @@
 import { solve } from "./plan";
-self.onmessage = ({ data }) => {
+import type { Plan } from "./sample";
+self.onmessage = ({ data }: MessageEvent<Plan>) => {
   try {
     self.postMessage({ solution: solve(data) });
   } catch (error) {

@@ -1,16 +1,35 @@
 # Weekshift
 
-Find a weekly meeting time that holds up through daylight-saving changes. The organizer keeps one local start throughout the series.
+Find a weekly meeting time that works across time zones. Weekshift checks every date in the series, including the weeks when clocks change.
 
 ![Five London and New York Mondays with three conflicts highlighted](docs/timeline.png)
 
-## Walkthrough
+## Try the example
 
-Open the synthetic [March fixture](src/sample.ts). At 14:00 London, Sam starts at 10:00 in New York on 9, 16 and 23 March 2026, just as work ends. Expand the conflict details, preview 13:30 and apply it. All five meetings fit at 08:30 or 09:30 New York time. Copy the summary, then undo the change.
+1. Open the planner. The [sample](src/sample.ts) starts on 2 March 2026 at 14:00 in London.
+2. Check Sam's row on 9, 16 and 23 March. The meeting starts at 10:00 in New York, just as Sam finishes work.
+3. Choose **Preview 13:30**. Sam now starts at 08:30 or 09:30. Both people can attend all five meetings.
+4. Choose **Apply 13:30** to keep the change. **Undo** restores the previous schedule.
 
-## Local setup
+## Plan your own meeting
 
-Use Node 26 LTS (tested with 26.13.1) and npm 11. From this directory run
+Open **Edit schedule and people**. The first person sets the meeting's time zone. Type a city into the time zone field and select a name such as `America/New_York`. Set each person's workdays and hours. The planner checks the whole meeting, including the end time.
+
+You can include 2 to 8 people for 2 to 26 weeks. Pick a start on the quarter hour and a duration of 15 to 120 minutes in 15-minute steps. Work hours must start and end on the same day. A meeting may finish exactly at closing time. Crossing local midnight counts as a conflict.
+
+If a clock change skips or repeats a start time, choose another time. A work boundary that falls in a gap or overlap needs review. The planner excludes those uncertain options. Future dates depend on the time zone rules installed in your browser.
+
+**Copy summary** puts names, dates, local times and zones on your clipboard. If your browser blocks copying, select the text below the button. The app has no calendar connection.
+
+## Privacy
+
+The planner calculates times in your browser. The app keeps inputs in memory and makes no upload requests. Refresh to clear the session. Your clipboard can retain copied summaries. On GitHub Pages, the host logs visitor IP addresses for security. [GitHub Pages hosting details](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+
+## Run locally
+
+Install Node 26 LTS with npm. Open a terminal in this folder. To start the app, run `npm ci` followed by `npm run dev`. Open the address printed in your terminal, including `/weekshift/`.
+
+For a fresh setup that also installs the test browsers, run
 
 ```sh
 npm ci
@@ -18,9 +37,9 @@ npx playwright install chromium firefox
 npm run dev
 ```
 
-Open the printed URL under `/weekshift/`. For the production preview run `npm run build` followed by `npm run preview`.
+## Check your changes
 
-## Verification
+Stop the development server with Ctrl+C. Run these commands in order.
 
 ```sh
 npm run lint
@@ -30,9 +49,9 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts a loopback server and uses one worker. Browser tests use Chromium and Firefox, check request URLs, exercise the sample, and run selected axe accessibility rules. Keyboard and assistive technology review complement automated checks. CI repeats unit tests under UTC and America/Los_Angeles.
+Playwright tests the production build in Chromium and Firefox with one worker. It checks sample interactions, network requests, layout and selected accessibility rules. CI runs unit tests under UTC and America/Los_Angeles. To inspect the build yourself, run `npm run preview`. See [Contributing](CONTRIBUTING.md) for manual checks.
 
-## Design
+## How it works
 
 ```mermaid
 flowchart LR
@@ -43,20 +62,14 @@ flowchart LR
   E --> F[Text summary]
 ```
 
-[Scheduling logic](src/plan.ts) adds calendar weeks before resolving each start with disambiguation set to reject. Elapsed minutes determine the end instant. Local work boundaries are cached by person and date for one calculation. A missing or repeated boundary counts as a conflict for review and excludes the candidate.
+The [scheduler](src/plan.ts) adds calendar weeks in the organizer's zone. It calculates each end by adding elapsed minutes to the start instant. It uses native Temporal when available and a bundled fallback elsewhere. [Temporal time-zone resolution](https://tc39.es/proposal-temporal/docs/plaindatetime.html) · [Temporal polyfill](https://github.com/js-temporal/temporal-polyfill)
 
-Rank all 96 starts by person conflicts, maximum conflicts for a single person, absolute wall-clock distance, then earlier time. Show up to three choices that improve the first two criteria lexicographically. Fairness can favor a more distant start. With S starts, W weeks and P people, scoring takes O(SWP + S log S) time including sorting and O(SWP) worst-case space for improving series.
+Each of 96 start times gets one conflict per person per affected week. Fewer total conflicts win. Ties favor the smallest burden on any one person, then the smallest change in minutes, then the earlier time. Only the first two scores can qualify a suggestion as an improvement.
 
-Two to eight people, 2–26 weeks, 15–120 minutes in 15-minute increments. One daytime work window on selected weekdays. Local midnight crossings fail. Browser time-zone data governs future conversions. No calendar integration.
+The worker caches work boundaries and builds full local timelines for the original and up to three suggestions. For S starts, W weeks and P people, the calculation takes O(SWP + S log S) time and O(WP + S) space.
 
-See [Temporal time-zone resolution](https://tc39.es/proposal-temporal/docs/plaindatetime.html) and the [Temporal polyfill](https://github.com/js-temporal/temporal-polyfill).
+## Deployment and licenses
 
-## Privacy and delivery
+Pushes and pull requests run checks. To deploy an approved release, select GitHub Actions in Pages settings. Run the workflow manually on main with **deploy** selected. Keep the repository name aligned with the Vite base path. [Vite paths](https://vite.dev/guide/build) · [Pages settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-Inputs stay in memory. Editing cancels prior work. Refresh clears the session. Copying places the selected schedule on your system clipboard. Runtime code and workers are served locally from the build.
-
-Pushes and pull requests run checks. For a separately authorized release, select GitHub Actions as the Pages source, then manually run the workflow on main with deploy selected. The [Vite base path](https://vite.dev/guide/build) matches the repository name. See [GitHub Pages configuration](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
-
-## License
-
-MIT proposed, pending owner approval before public release.
+The owner is reviewing the proposed MIT license. The production build includes third-party copyright and license notices in `dist/third-party-licenses.txt`, including Inter under the SIL Open Font License. The accessibility target is [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/).

@@ -18,6 +18,7 @@ test("check, preview, apply, undo, copy and reset", async ({
   const original = page.getByText("3 of 5 meetings outside working hours");
   await expect(original).toBeVisible();
   async function shot(name: string) {
+    await page.evaluate(() => document.fonts.ready.then(() => true));
     if (browserName === "chromium" && process.env.CAPTURE)
       await page.screenshot({ path: "docs/" + name + ".png" });
   }

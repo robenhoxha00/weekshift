@@ -143,3 +143,21 @@ it("excludes skipped candidates and marks a repeated opening for review", () => 
     "Review work boundary",
   );
 });
+it("keeps the same ranked times when native Temporal is unavailable", async () => {
+  const expected = solve(sample);
+  const { vi } = await import("vitest");
+  vi.stubGlobal("Temporal", undefined);
+  try {
+    vi.resetModules();
+    const fallback = await import("../src/plan");
+    expect(fallback.solve(sample)).toEqual(expected);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  }
+});
+it("rejects repeated internal IDs even when names differ", () => {
+  expect(() =>
+    solve({ ...sample, people: [alex, { ...sam, id: alex.id }] }),
+  ).toThrow(/unique ID/);
+});
