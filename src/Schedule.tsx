@@ -1,3 +1,28 @@
+import {
+  Copy,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  ClockAlert,
+  ArrowRightLeft,
+} from "lucide-react";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
+import {
+  Table,
+  TableHeader,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableCell,
+} from "./ui/table";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "./ui/dialog";
 import { useState } from "react";
 import type { Plan } from "./sample";
 import type { Series } from "./plan";
@@ -77,29 +102,37 @@ export function Summary({ series }: { series: Series }) {
     ),
   ].join("\n\n");
   return (
-    <section>
-      <button
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setMessage("Summary copied.");
-          } catch {
-            setMessage("Select the summary below and copy it manually.");
-          }
-        }}
-      >
-        Copy summary
-      </button>
-      <span role="status"> {message}</span>
-      {message && (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              setMessage("Summary copied.");
+            } catch {
+              setMessage("Select the summary below and copy it manually.");
+            }
+          }}
+        >
+          <Copy />
+          Copy summary
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Meeting summary</DialogTitle>
+        <DialogDescription>
+          Local dates, times and time zones for this series.
+        </DialogDescription>
+        <span role="status"> {message}</span>
+
         <textarea
           aria-label="Meeting summary"
           readOnly
           value={text}
           onFocus={(e) => e.target.select()}
         />
-      )}
-    </section>
+      </DialogContent>
+    </Dialog>
   );
 }
 export function Score({ series }: { series: Series }) {
@@ -115,49 +148,117 @@ export function Score({ series }: { series: Series }) {
     </div>
   );
 }
+
+function LocalTime({ local }: { local: Local }) {
+  return (
+    <div className={local.reason ? "slot conflict" : "slot"}>
+      {local.changed && (
+        <span className="changed">
+          <ArrowRightLeft size={13} />
+          Time changed
+        </span>
+      )}
+      <strong>
+        {local.start} to {local.end}
+      </strong>
+      <small>
+        UTC{local.offset}
+        {local.offset !== local.endOffset && " → " + local.endOffset}
+      </small>
+      {local.date !== local.endDate && <small>Ends {local.endDate}</small>}
+      {local.reason && <small>{local.reason}</small>}
+    </div>
+  );
+}
 export function Timeline({ series, plan }: { series: Series; plan: Plan }) {
+  const [page, setPage] = useState(0);
+  const weeks = series.meetings.slice(page * 5, page * 5 + 5);
   return (
     <section>
-      <h2>Weekly timeline</h2>
-      <div className="line">
-        {plan.people.map((p) => (
-          <span key={p.id}>
-            <b>{p.name}</b> · {p.zone} · {p.open} to {p.close}
+      <div className="toolbar timeline-heading">
+        <h2>Weekly timeline</h2>
+        <div className="legend">
+          <span>
+            <CheckCircle2 />
+            Fits
           </span>
-        ))}
+          <span>
+            <ClockAlert />
+            Outside hours
+          </span>
+        </div>
+        {series.meetings.length > 5 && (
+          <div className="pager">
+            <Button
+              size="icon-sm"
+              variant="outline"
+              aria-label="Previous weeks"
+              disabled={!page}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            {page + 1} / {Math.ceil(series.meetings.length / 5)}
+            <Button
+              size="icon-sm"
+              variant="outline"
+              aria-label="Next weeks"
+              disabled={(page + 1) * 5 >= series.meetings.length}
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+        )}
       </div>
-      <div className="timeline">
-        {series.meetings.map((m) => (
-          <article
-            className={m.affected ? "issue" : ""}
-            key={m.date}
-            style={{ gridRow: "span " + (m.locals.length + 2) }}
-          >
-            <b>{formatDate.format(new Date(m.date + "T12:00Z"))}</b>
-            {m.locals.map((l) => (
-              <div key={l.id}>
-                <small>
-                  {l.name}
-                  {l.date !== m.date ? " · " + l.date : ""}
-                </small>
-                <strong>
-                  {l.start} to {l.end}
-                </strong>
-                <small>
-                  UTC{l.offset}
-                  {l.offset !== l.endOffset ? " → " + l.endOffset : ""}
-                </small>
-                {l.endDate !== l.date && <small>Ends {l.endDate}</small>}
-                {l.changed && (
-                  <small className="shift">Start time changed</small>
-                )}
-                {l.reason && <b>{l.reason}</b>}
-              </div>
+      <Card className="matrix">
+        <Table aria-label="Local times by participant and meeting date">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Participant</TableHead>
+              {weeks.map((m) => (
+                <TableHead key={m.date}>
+                  {formatDate.format(new Date(m.date + "T12:00Z"))}
+                  {m.affected ? (
+                    <ClockAlert className="late" />
+                  ) : (
+                    <CheckCircle2 />
+                  )}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {plan.people.map((p, i) => (
+              <TableRow key={p.id}>
+                <TableHead scope="row">
+                  <div className="person">
+                    <span>{p.name.trim()[0]}</span>
+                    <div>
+                      <b>{p.name}</b>
+                      <small>{p.zone}</small>
+                      <small>
+                        {p.open} to {p.close}
+                      </small>
+                    </div>
+                  </div>
+                </TableHead>
+                {weeks.map((m) => (
+                  <TableCell key={m.date}>
+                    <div className="mobile-date">
+                      {formatDate.format(new Date(m.date + "T12:00Z"))}
+                    </div>
+                    {m.date !== m.locals[i].date && (
+                      <small>{m.locals[i].date}</small>
+                    )}
+                    <LocalTime local={m.locals[i]} />
+                  </TableCell>
+                ))}
+              </TableRow>
             ))}
-            {!m.affected && <b>✓ Fits</b>}
-          </article>
-        ))}
-      </div>
+          </TableBody>
+        </Table>
+      </Card>
     </section>
   );
 }

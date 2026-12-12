@@ -1,3 +1,19 @@
+import {
+  CalendarDays,
+  ArrowRight,
+  Clock,
+  Repeat,
+  RotateCcw,
+  Check,
+  Undo2,
+  ChevronDown,
+  Globe2,
+  UserRound,
+} from "lucide-react";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Card } from "./ui/card";
+import { Alert, AlertDescription } from "./ui/alert";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { sample, type Plan } from "./sample";
@@ -50,125 +66,171 @@ function App() {
   }
   const original = solution?.original;
   const shown = preview ?? original;
+
+  const reset = () => {
+    change(sample);
+    setSynthetic(true);
+  };
+  const next = solution?.options[0];
+  const zone = plan.people[0].zone;
+  const start = shown?.time ?? plan.time;
   return (
     <>
       <header>
-        <div className="wrap line">
-          <strong>Weekshift</strong>
-          <button
-            onClick={() => {
-              change(sample);
-              setSynthetic(true);
-            }}
-          >
+        <nav>
+          <div className="brand">
+            <Globe2 size={26} /> Weekshift
+          </div>
+          {synthetic && (
+            <Badge className="sample" variant="outline">
+              Synthetic example
+            </Badge>
+          )}
+          <Button variant="ghost" onClick={reset}>
+            <RotateCcw />
             Reset sample
-          </button>
-        </div>
+          </Button>
+          {shown && <Summary series={shown} key={shown.time} />}
+        </nav>
       </header>
-      <main className="wrap">
-        <div className="line">
+      <main>
+        <div className="toolbar">
           <h1>Weekly meeting planner</h1>
-          {synthetic && <span>Synthetic example</span>}
+          <Editor
+            plan={plan}
+            reset={reset}
+            error={error}
+            edit={(next) => {
+              setSynthetic(false);
+              change(next);
+            }}
+          />
         </div>
-        <p>
-          Every week from {plan.date} · {plan.time} {plan.people[0].zone} ·{" "}
-          {plan.duration} minutes
-        </p>
-        <Editor
-          plan={plan}
-          edit={(next) => {
-            setSynthetic(false);
-            change(next);
-          }}
-        />
-        <div role="status">
-          {!solution && !error ? "Checking all 96 start times…" : ""}
+        <div className="metadata">
+          <span>
+            <CalendarDays />
+            {plan.date}
+          </span>
+          <span>
+            <Clock />
+            {start} {zone}
+          </span>
+          <span>
+            <Repeat />
+            {plan.weeks} weeks · {plan.duration} min
+          </span>
+          <span>
+            <UserRound />
+            {plan.people.length} people
+          </span>
         </div>
-        {error && <p role="alert">{error}</p>}
-        {shown && solution && original && (
+        <div role="status" className="sr-only">
+          {error ||
+            (!shown
+              ? "Calculating"
+              : shown.affected +
+                " meetings outside working hours at " +
+                shown.time)}
+        </div>
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {!shown && !error && (
+          <div className="hero">Checking all 96 start times…</div>
+        )}
+        {shown && original && solution && (
           <>
-            <section className="hero">
-              <div role="status">
-                {preview && (
-                  <b>
-                    Preview · {preview.time} {plan.people[0].zone}
-                  </b>
-                )}
-                <h2>
-                  {shown.affected} of {plan.weeks} meetings outside working
-                  hours
-                </h2>
-                <p>{burden(shown)}</p>
-              </div>
-              {shown.uncertain && (
-                <p>
-                  Review missing or repeated work boundaries. Uncertain
-                  intervals count as conflicts.
-                </p>
+            <section className="hero" aria-label="Meeting summary">
+              {preview && (
+                <b>
+                  Preview · {preview.time} {zone}
+                </b>
               )}
-              <div className="line">
+              <h2>
+                <em>
+                  {shown.affected} of {plan.weeks}
+                </em>{" "}
+                meetings outside working hours
+              </h2>
+              <p>{burden(shown)}</p>
+              {shown.uncertain && (
+                <p>Review work hours affected by a clock change.</p>
+              )}
+              <div className="actions">
                 {previous && (
-                  <button onClick={() => change(previous)}>Undo</button>
+                  <Button onClick={() => change(previous)}>
+                    <Undo2 />
+                    Undo
+                  </Button>
                 )}
                 {preview ? (
                   <>
-                    <button
+                    <Button
                       onClick={() =>
                         change({ ...plan, time: preview.time }, plan)
                       }
                     >
+                      <Check />
                       Apply {preview.time}
-                    </button>
-                    <button onClick={() => setPreview(undefined)}>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => setPreview(undefined)}
+                    >
                       Cancel preview
-                    </button>
+                    </Button>
                   </>
-                ) : solution.options[0] ? (
-                  <button onClick={() => setPreview(solution.options[0])}>
-                    Preview {solution.options[0].time} →
-                  </button>
+                ) : next ? (
+                  <Button onClick={() => setPreview(next)}>
+                    Preview {next.time}
+                    <ArrowRight />
+                  </Button>
                 ) : shown.total > 0 ? (
                   <b>
                     {solution.evaluated
-                      ? "No other time reduces these conflicts."
-                      : "Every start has an uncertain time. Check the clock changes."}
+                      ? "No better start time found."
+                      : "Check the clock changes. Every start is uncertain."}
                   </b>
                 ) : null}
               </div>
             </section>
-            <Timeline series={shown} plan={plan} />
+            <Timeline key={start} series={shown} plan={plan} />
             <details className="options" open={!!preview}>
               <summary>
-                Conflict details and alternatives · {solution.options.length}
+                <ChevronDown />
+                Conflict details and alternatives{" "}
+                <Badge variant="secondary">{solution.options.length}</Badge>
               </summary>
-              <div className="pair">
-                <div>
-                  Original · {plan.people[0].zone}
+              <div className="scores">
+                <Card className="original">
+                  <b>Original · {zone}</b>
                   <Score series={original} />
-                </div>
+                </Card>
                 <div>
                   {solution.options.map((option) => (
-                    <div className="alternative" key={option.time}>
+                    <Card className="alternative" key={option.time}>
                       <Score series={option} />
-                      <button
+                      <Button
+                        variant="outline"
                         onClick={() => {
                           setPreview(option);
                           document.querySelector(".hero")?.scrollIntoView();
                         }}
                       >
                         Preview {option.time}
-                      </button>
-                    </div>
+                      </Button>
+                    </Card>
                   ))}
                 </div>
               </div>
             </details>
-            <Summary series={shown} key={shown.time} />
           </>
         )}
         <footer>
-          Refresh to clear this schedule. Copied text stays on your clipboard.
-          Future times depend on your browser's time zone data.
+          Refresh to clear changes. Copied text stays on your clipboard. Future
+          times depend on your browser's time zone data.
           <br />
           <Notices />
         </footer>

@@ -13,13 +13,15 @@ Find a weekly meeting time that works across time zones. Weekshift checks every 
 
 ## Plan your own meeting
 
-Open **Edit schedule and people**. The first person sets the meeting's time zone. Type a city into the time zone field and select a name such as `America/New_York`. Set each person's workdays and hours. The planner checks the whole meeting, including the end time.
+Open **Edit schedule**. Enter a date or use **Pick from calendar**. The first person sets the meeting's time zone. Type a city into the time zone field and select a name such as `America/New_York`. Set each person's workdays and hours. The planner checks the whole meeting, including the end time.
+
+The timeline shows five weeks at a time. Use the arrows to see more dates.
 
 You can include 2 to 8 people for 2 to 26 weeks. Pick a start on the quarter hour and a duration of 15 to 120 minutes in 15-minute steps. Work hours must start and end on the same day. A meeting may finish exactly at closing time. Crossing local midnight counts as a conflict.
 
 If a clock change skips or repeats a start time, choose another time. A work boundary that falls in a gap or overlap needs review. The planner excludes those uncertain options. Future dates depend on the time zone rules installed in your browser.
 
-**Copy summary** puts names, dates, local times and zones on your clipboard. If your browser blocks copying, select the text below the button. The app has no calendar connection.
+**Copy summary** puts names, dates, local times and zones on your clipboard. If your browser blocks copying, select the text in the summary dialog. The app has no calendar connection.
 
 ## Privacy
 
@@ -67,6 +69,10 @@ The [scheduler](src/plan.ts) adds calendar weeks in the organizer's zone. It cal
 Each of 96 start times gets one conflict per person per affected week. Fewer total conflicts win. Ties favor the smallest burden on any one person, then the smallest change in minutes, then the earlier time. Only the first two scores can qualify a suggestion as an improvement.
 
 The worker caches work boundaries and builds full local timelines for the original and up to three suggestions. For S starts, W weeks and P people, the calculation takes O(SWP + S log S) time and O(WP + S) space.
+
+## Interface sources
+
+The planner uses [Harbor Blue](https://21st.dev/community/themes/harbor-blue) by serafimcloud and adapts the [Origin UI calendar](https://21st.dev/@originui/components/calendar) for React DayPicker. The skyline is an AI-generated illustration bundled with the app. The theme and component references came from 21st.dev. Shared controls use [shadcn/ui](https://ui.shadcn.com/), Radix and Lucide.
 
 ## Deployment and licenses
 
