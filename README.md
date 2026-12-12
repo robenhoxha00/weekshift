@@ -2,7 +2,7 @@
 
 A 14:00 London meeting starts at 09:00 in New York on March 2, 2026. A week later it starts at 10:00. Weekshift checks every meeting against each person's work hours and suggests a time that fits more of the series.
 
-[Run locally](#run-locally) · [How it works](#how-it-works) · [CI results](https://github.com/robenhoxha00/weekshift/actions/workflows/checks.yml)
+[Open the live demo](https://robenhoxha00.github.io/weekshift/) · [Run locally](#run-locally) · [How it works](#how-it-works) · [![Build and browser tests](https://github.com/robenhoxha00/weekshift/actions/workflows/checks.yml/badge.svg?branch=main&event=push)](https://github.com/robenhoxha00/weekshift/actions/workflows/checks.yml)
 
 ![Five London and New York Mondays with three conflicts highlighted](docs/timeline.png)
 
