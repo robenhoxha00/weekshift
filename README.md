@@ -19,7 +19,7 @@ A 14:00 London meeting starts at 09:00 in New York on March 2, 2026. A week late
 
 Open **Edit schedule**. Enter a date or use **Pick from calendar**. The first person sets the meeting's time zone. Type a city into the time zone field and select a name such as `America/New_York`. Set each person's workdays and hours. The planner checks the whole meeting, including the end time.
 
-The timeline shows five weeks at a time. Use the arrows to see more dates.
+Each segment above the summary represents one week. Stripes mark meetings outside working hours. The timeline shows five weeks at a time. Use the arrows to see more dates.
 
 You can include 2 to 8 people for 2 to 26 weeks. Pick a start on the quarter hour and a duration of 15 to 120 minutes in 15-minute steps. Work hours must start and end on the same day. A meeting may finish exactly at closing time. Crossing local midnight counts as a conflict.
 
@@ -78,7 +78,7 @@ The worker caches work boundaries and builds full local timelines for the origin
 
 ## Interface sources
 
-The planner uses [Harbor Blue](https://21st.dev/community/themes/harbor-blue) by serafimcloud and adapts the [Origin UI calendar](https://21st.dev/@originui/components/calendar) for React DayPicker. The skyline is an AI-generated illustration bundled with the app. Shared controls use [shadcn/ui](https://ui.shadcn.com/), Radix and Lucide. See the [shadcn license](public/shadcn-LICENSE.md) and [Origin UI license](public/origin-LICENSE.md).
+The planner adapts the color tokens from [Harbor Blue](https://21st.dev/community/themes/harbor-blue) by serafimcloud and adapts the [Origin UI calendar](https://21st.dev/@originui/components/calendar) for React DayPicker. The [landscape](src/dawn.svg) is an original local SVG. The date picker loads when opened. Shared controls use [shadcn/ui](https://ui.shadcn.com/), Radix and Lucide. See the [shadcn license](public/shadcn-LICENSE.md) and [Origin UI license](public/origin-LICENSE.md).
 
 ## Deployment and licenses
 

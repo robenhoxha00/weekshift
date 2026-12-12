@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fbb391"/><stop offset=".57" stop-color="#ffe6ad"/><stop offset="1" stop-color="#fa9883"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#ffddaa"/><stop offset="1" stop-color="#e48580"/></linearGradient>
+ <path id="fir" d="M0 0l-2-16-10 1 7-12-5 1 7-14-4 1 5-13-2 1 4-18 5 20-2-1 5 12-4-1 7 16-5-3 7 12-11-2L2 0Z"/>
+ <g id="woods"><use href="#fir" transform="translate(0 0) scale(0.23)"/><use href="#fir" transform="translate(9 3) scale(0.71)"/><use href="#fir" transform="translate(18 6) scale(0.23)"/><use href="#fir" transform="translate(27 8) scale(0.71)"/><use href="#fir" transform="translate(36 10) scale(0.23)"/><use href="#fir" transform="translate(45 10) scale(0.71)"/><use href="#fir" transform="translate(54 9) scale(0.23)"/><use href="#fir" transform="translate(63 7) scale(0.71)"/><use href="#fir" transform="translate(72 5) scale(0.23)"/><use href="#fir" transform="translate(81 1) scale(0.71)"/><use href="#fir" transform="translate(90 -2) scale(0.23)"/><use href="#fir" transform="translate(99 -5) scale(0.71)"/><use href="#fir" transform="translate(108 -8) scale(0.23)"/><use href="#fir" transform="translate(117 -9) scale(0.71)"/><use href="#fir" transform="translate(126 -10) scale(0.23)"/><use href="#fir" transform="translate(135 -10) scale(0.71)"/><use href="#fir" transform="translate(144 -8) scale(0.23)"/><use href="#fir" transform="translate(153 -6) scale(0.71)"/><use href="#fir" transform="translate(162 -3) scale(0.23)"/><use href="#fir" transform="translate(171 1) scale(0.71)"/><use href="#fir" transform="translate(180 4) scale(0.23)"/><use href="#fir" transform="translate(189 7) scale(0.71)"/><use href="#fir" transform="translate(198 9) scale(0.23)"/><use href="#fir" transform="translate(207 10) scale(0.71)"/><use href="#fir" transform="translate(216 10) scale(0.24)"/><use href="#fir" transform="translate(225 9) scale(0.70)"/><use href="#fir" transform="translate(234 7) scale(0.24)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h900v320H0z"/>
+<g fill="#fff6cf"><circle cx="620" cy="125" r="77"/><circle cx="620" cy="125" r="95" opacity=".19"/><circle cx="620" cy="125" r="118" opacity=".11"/></g>
+<path fill="#ffe6bd" d="M226 70l95-6q12-14 38-6 45-27 72 3l84 9zm492 15 59-5q26-22 50-7 29-7 42 6l31 6z"/>
+<path fill="#fba27d" d="M0 153L242 85l70 37 47-8 107 38 48-15 56 17 22-3 32 8 52-14 31-15 19 3 59-30 115 40v100H0Z"/>
+<path fill="#e77760" d="M0 130l160-53 99 24 42-3 64 37 44 8 45 21 70 4 59 19 49-9 52-22 49-8 105-48 62-14v136H0Z"/>
+<path fill="#b95555" d="M0 172l170-65 93 27 67 7 36 21 67 9 48 13 100 17h103l-20-12 56-16 45-26 59-9 76-38v134H0Z"/>
+<path fill="url(#water)" d="M0 202h900v118H0z"/>
+<path fill="#fff6cb" d="M571 203h95l-85 4 85 2-28 3 11 3-62 1 48 4-21 2 44 2-75 4 58 2-4 3-43 2 46 3-24 2 36 3-61 2 53 3-44 1 30 4-30 3 43 4-54 2 51 5-46 5 34 2-18 5-16-8 5-26-14-13 12-25Z" opacity=".85"/>
+<g stroke="#ffe0ac" stroke-width="2"><path d="M459 220h98m142-9h56m-99 20h54m-247 16h92m-31 14h43m93-11h57m-98 29h16"/></g>
+<g fill="#853e50"><path d="M0 147l210 5 126 29 91 18 104 21H0zm900-14-81 26-15 16-66 18-52 11 214 5z"/><use href="#woods" transform="translate(900 143) skewY(-22) scale(-.68 .42)"/></g>
+<g fill="#532d44"><path d="M0 156l168 11 72 25 76 8 60 32 69 18 115 21H0zm900 20-76 26-55 28-101 16 232 3z"/><use href="#woods" transform="translate(900 186) skewY(-23) scale(-.58 .66)"/><use href="#woods" transform="translate(236 214) skewY(16) scale(.91 .6)"/></g>
+<g fill="#2f2338"><path d="M900 195l-65 28-52 38-47 13-64 9-55 22-97 15h380zM0 179l321 64 111 46 125 31H0z"/><use href="#woods" transform="translate(904 210) skewY(-30) scale(-.58 1.15)"/><use href="#fir" transform="translate(874 247) scale(2.45)"/><use href="#fir" transform="translate(830 252) scale(1.7)"/><use href="#woods" transform="translate(232 235) skewY(18) scale(.91 .92)"/></g>
+<g fill="none" stroke="#69353f" stroke-width="3" stroke-linecap="round"><path d="M457 105q11-1 17 6 3-9 15-12m-50 25q7 0 11 4 2-6 9-8m41-33q7-1 11 4 3-7 12-9"/></g>
+</svg>

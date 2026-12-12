@@ -1,24 +1,24 @@
 /* # Harbor Blue (theme) by serafimcloud, page: https://21st.dev/community/themes/harbor-blue */
 @theme {
   --color-background: #ffffff;
-  --color-foreground: #0f172a;
+  --color-foreground: #2d2530;
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
+  --color-card-foreground: #2d2530;
   --color-popover: #ffffff;
-  --color-popover-foreground: #0f172a;
-  --color-primary: #194391;
+  --color-popover-foreground: #2d2530;
+  --color-primary: #362938;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #dce6f9;
-  --color-secondary-foreground: #194391;
-  --color-muted: #f1f5f9;
+  --color-secondary: #f3e6db;
+  --color-secondary-foreground: #362938;
+  --color-muted: #f8efe9;
   --color-muted-foreground: #526175;
-  --color-accent: #f1f5f9;
-  --color-accent-foreground: #194391;
+  --color-accent: #f8efe9;
+  --color-accent-foreground: #362938;
   --color-destructive: #ef4444;
   --color-destructive-foreground: #ffffff;
-  --color-border: #e2e8f0;
+  --color-border: #e6dfd7;
   --color-input: #9ba9bc;
-  --color-ring: #194391;
+  --color-ring: #362938;
 }
 @custom-variant dark (&:where(.dark, .dark *));
 @layer base {
