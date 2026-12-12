@@ -1,6 +1,8 @@
 # Weekshift
 
-Find a weekly meeting time that works across time zones. Weekshift checks every date in the series, including the weeks when clocks change.
+A 14:00 London meeting starts at 09:00 in New York on March 2, 2026. A week later it starts at 10:00. Weekshift checks every meeting against each person's work hours and suggests a time that fits more of the series.
+
+[Run locally](#run-locally) · [How it works](#how-it-works) · [CI results](https://github.com/robenhoxha00/weekshift/actions/workflows/checks.yml)
 
 ![Five London and New York Mondays with three conflicts highlighted](docs/timeline.png)
 
@@ -10,6 +12,8 @@ Find a weekly meeting time that works across time zones. Weekshift checks every 
 2. Check Sam's row on 9, 16 and 23 March. The meeting starts at 10:00 in New York, just as Sam finishes work.
 3. Choose **Preview 13:30**. Sam now starts at 08:30 or 09:30. Both people can attend all five meetings.
 4. Choose **Apply 13:30** to keep the change. **Undo** restores the previous schedule.
+
+[Inspect the conflicts](docs/conflicts.png) · [See the revised schedule](docs/corrected.png)
 
 ## Plan your own meeting
 
@@ -29,21 +33,23 @@ The planner calculates times in your browser. The app keeps inputs in memory and
 
 ## Run locally
 
-Install Node 26 LTS with npm. Open a terminal in this folder. To start the app, run `npm ci` followed by `npm run dev`. Open the address printed in your terminal, including `/weekshift/`.
-
-For a fresh setup that also installs the test browsers, run
+Use Node.js 26.13.1 or a newer 26.x release with npm.
 
 ```sh
+git clone https://github.com/robenhoxha00/weekshift.git
+cd weekshift
 npm ci
-npx playwright install chromium firefox
 npm run dev
 ```
 
+Open the address Vite prints in the terminal, including `/weekshift/`.
+
 ## Check your changes
 
-Stop the development server with Ctrl+C. Run these commands in order.
+Stop the development server with Ctrl+C. Install the Playwright browsers once per Playwright version.
 
 ```sh
+npx playwright install chromium firefox
 npm run lint
 npm run typecheck
 npm test
@@ -72,10 +78,10 @@ The worker caches work boundaries and builds full local timelines for the origin
 
 ## Interface sources
 
-The planner uses [Harbor Blue](https://21st.dev/community/themes/harbor-blue) by serafimcloud and adapts the [Origin UI calendar](https://21st.dev/@originui/components/calendar) for React DayPicker. The skyline is an AI-generated illustration bundled with the app. The theme and component references came from 21st.dev. Shared controls use [shadcn/ui](https://ui.shadcn.com/), Radix and Lucide.
+The planner uses [Harbor Blue](https://21st.dev/community/themes/harbor-blue) by serafimcloud and adapts the [Origin UI calendar](https://21st.dev/@originui/components/calendar) for React DayPicker. The skyline is an AI-generated illustration bundled with the app. Shared controls use [shadcn/ui](https://ui.shadcn.com/), Radix and Lucide. See the [shadcn license](public/shadcn-LICENSE.md) and [Origin UI license](public/origin-LICENSE.md).
 
 ## Deployment and licenses
 
-Pushes and pull requests run checks. To deploy an approved release, select GitHub Actions in Pages settings. Run the workflow manually on main with **deploy** selected. Keep the repository name aligned with the Vite base path. [Vite paths](https://vite.dev/guide/build) · [Pages settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+[GitHub Actions](.github/workflows/checks.yml) checks pushes and pull requests. To deploy an approved release, select GitHub Actions in Pages settings. Run the workflow manually on main with **deploy** selected. Keep the repository name aligned with the Vite base path. [Vite paths](https://vite.dev/guide/build) · [Pages settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-The owner is reviewing the proposed MIT license. The production build includes third-party copyright and license notices in `dist/third-party-licenses.txt`, including Inter under the SIL Open Font License. The accessibility target is [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/).
+The original code is available under the [MIT license](LICENSE). Third-party materials keep their own licenses. The production build includes third-party copyright and license notices in `dist/third-party-licenses.txt`, including Inter under the SIL Open Font License. The accessibility target is [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/).
